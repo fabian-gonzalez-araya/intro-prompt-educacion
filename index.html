@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OVA: Diseño de Prompts Educativos</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Configuración de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2596be', // Azul Cerúleo
+                        primaryDark: '#1e7a9b',
+                        primaryLight: '#e0f2f7',
+                        cyan: {
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                            900: '#164e63',
+                        },
+                        gray: {
+                            50: '#f9fafb',
+                            700: '#374151',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- ESTILOS MOODLE-PROOF --- */
+        #ova-root {
+            font-family: 'Inter', 'Segoe UI', Roboto, sans-serif !important;
+            line-height: 1.6 !important;
+            color: #374151 !important;
+            background-color: #f8fafc !important;
+            width: 100% !important;
+            min-height: 100vh !important;
+            position: relative !important;
+            overflow-x: hidden !important;
+        }
+
+        /* Reset básico */
+        #ova-root h1, #ova-root h2, #ova-root h3, #ova-root h4, #ova-root p, #ova-root ul, #ova-root li {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        #ova-root h2 {
+            font-size: 1.8rem !important;
+            font-weight: 700 !important;
+            color: #1e7a9b !important;
+            margin-bottom: 1rem !important;
+            position: relative;
+            z-index: 10;
+        }
+
+        #ova-root h3 {
+            font-size: 1.3rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 0.5rem !important;
+            color: #0e7490;
+        }
+
+        #ova-root p {
+            margin-bottom: 1rem !important;
+            font-size: 1rem !important;
+            text-align: justify;
+            color: #475569;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- DECORACIÓN --- */
+        .block-decoration {
+            position: absolute;
+            z-index: 0;
+            border-radius: 999px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .shape-circle-cyan {
+            width: 150px;
+            height: 150px;
+            background: #22d3ee;
+            top: -20px;
+            right: -20px;
+            filter: blur(40px);
+        }
+
+        .shape-square-blue {
+            width: 100px;
+            height: 100px;
+            background: #2596be;
+            bottom: -10px;
+            left: -10px;
+            border-radius: 20px;
+            transform: rotate(15deg);
+            opacity: 0.08;
+        }
+
+        .shape-ring {
+            width: 200px;
+            height: 200px;
+            border: 20px solid #e0f2f7;
+            border-radius: 50%;
+            top: 40%;
+            left: 30%;
+            opacity: 0.4;
+            transform: translate(-50%, -50%);
+        }
+
+        .content-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(37, 150, 190, 0.15);
+            border-top: 4px solid #2596be;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- NAVEGACIÓN --- */
+        .nav-btn {
+            transition: all 0.3s ease !important;
+            border: 1px solid transparent !important;
+            color: rgba(255,255,255, 0.9);
+        }
+        .nav-btn.active {
+            background-color: rgba(255, 255, 255, 0.2) !important;
+            color: #ffffff !important;
+            font-weight: bold !important;
+            border: 1px solid rgba(255,255,255, 0.4) !important;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 15px rgba(34, 211, 238, 0.4);
+        }
+        .nav-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            color: #fff;
+        }
+
+        /* --- ANIMACIONES ASISTENTE --- */
+        @keyframes pulse-ring-anim {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 150, 190, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(37, 150, 190, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(37, 150, 190, 0); }
+        }
+        .pulse-ring { animation: pulse-ring-anim 2s infinite cubic-bezier(0.66, 0, 0, 1); }
+
+        @keyframes head-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .head-anim { animation: head-float 4s ease-in-out infinite; }
+
+        @keyframes eye-glow {
+            0%, 100% { filter: drop-shadow(0 0 2px #22d3ee); opacity: 0.9; }
+            50% { filter: drop-shadow(0 0 6px #22d3ee); opacity: 1; }
+        }
+        .robot-eye { animation: eye-glow 3s infinite; }
+
+        .viseme { display: none; }
+        .viseme.active { display: block; }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(37, 150, 190, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .equalizer-bar {
+            width: 6px;
+            background-color: #2596be;
+            margin: 0 2px;
+            border-radius: 999px;
+            height: 10px;
+            transition: height 0.1s ease;
+        }
+        
+        .eq-anim .equalizer-bar { animation: equalize 0.5s infinite alternate; }
+        .eq-anim .equalizer-bar:nth-child(1) { animation-delay: 0.1s; }
+        .eq-anim .equalizer-bar:nth-child(2) { animation-delay: 0.3s; }
+        .eq-anim .equalizer-bar:nth-child(3) { animation-delay: 0.5s; }
+        .eq-anim .equalizer-bar:nth-child(4) { animation-delay: 0.2s; }
+        .eq-anim .equalizer-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes equalize {
+            0% { height: 10px; }
+            100% { height: 25px; }
+        }
+
+        /* --- COMPONENTES UI --- */
+        .reveal-card { 
+            transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+            border: 1px solid #e2e8f0;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .reveal-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: #2596be;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        .reveal-card:hover::before {
+            transform: scaleX(1);
+        }
+        .reveal-card:hover { 
+            transform: translateY(-5px) !important; 
+            box-shadow: 0 10px 25px -5px rgba(37, 150, 190, 0.15) !important; 
+            border-color: #bae6fd;
+        }
+
+        .accordion-content { transition: max-height 0.3s ease-out, opacity 0.3s ease !important; max-height: 0; overflow: hidden; opacity: 0; }
+        .accordion-item.open .accordion-content { max-height: 1200px; opacity: 1; }
+
+        .hidden-section { display: none !important; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilos Biblioteca Vertical */
+        .lib-btn { 
+            text-align: left; padding: 12px; border-radius: 8px; transition: all 0.2s; 
+            border: 1px solid transparent; 
+            color: #64748b;
+        }
+        .lib-btn.hover { 
+            background-color: #e0f2f7; 
+            color: #2596be; 
+            border-color: #bce3eb;
+        }
+        .lib-btn.active-lib { 
+            background: linear-gradient(90deg, #2596be 0%, #1e7a9b 100%); 
+            color: white; 
+            box-shadow: 0 4px 6px -1px rgba(37, 150, 190, 0.3);
+        }
+
+        /* Tarjeta Decálogo */
+        .decalogue-card { 
+            border-left: 4px solid #2596be; 
+            background: #f0f9ff; 
+            padding: 15px; 
+            margin-bottom: 10px; 
+            border-radius: 0 8px 8px 0; 
+            transition: background 0.3s;
+        }
+        .decalogue-card:hover {
+            background: #e0f2f7;
+        }
+
+        /* Estilos para el texto de profundización */
+        .deep-dive-text {
+            background-color: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            border-left: 4px solid #2dd4bf;
+            padding: 24px;
+            margin-top: 30px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: #115e59;
+            position: relative;
+        }
+        .deep-dive-title {
+            font-weight: 700;
+            color: #0f766e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px !important;
+            font-size: 1.1rem !important;
+        }
+
+        /* Efectos de Revelación */
+        .reveal-text { opacity: 0; transform: translateY(20px); transition: all 0.8s ease-out; }
+        .reveal-text.visible { opacity: 1; transform: translateY(0); }
+
+        /* Componentes Interactivos Nuevos */
+        .reveal-card-btn {
+            background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;
+            transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;
+        }
+        .reveal-card-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 15px -3px rgba(37, 150, 190, 0.1); border-color: #2596be; }
+        .reveal-card-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.4s ease; }
+        .reveal-card-btn.active .reveal-card-content { max-height: 200px; opacity: 1; margin-top: 1rem; }
+        .reveal-icon { transition: transform 0.3s ease; }
+        .reveal-card-btn.active .reveal-icon { transform: rotate(180deg); }
+
+        .accordion-item { border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; margin-bottom: 0.5rem; background: white; }
+        .accordion-header { width: 100%; padding: 1rem; text-align: left; background: #f8fafc; transition: background 0.2s; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .accordion-header:hover { background: #f1f5f9; }
+        .accordion-item.open .accordion-header { background: #e0f2f7; color: #155e75; font-weight: 600; }
+
+        .flip-card-container { perspective: 1000px; height: 200px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flip-card-container.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .flip-card-front { background-color: white; border: 2px solid #e0f2f7; color: #1e7a9b; }
+        .flip-card-back { background-color: #2596be; color: white; transform: rotateY(180deg); border: 2px solid #2596be; }
+
+    </style>
+</head>
+<body>
+
+<div id="ova-root">
+
+    <!-- HEADER -->
+    <header class="bg-gradient-to-r from-cyan-900 to-[#1e7a9b] text-white shadow-lg sticky top-0 z-50 border-b border-cyan-700">
+        <!-- Width set to 99% -->
+        <div class="max-w-[99%] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="terminal-square" class="w-8 h-8 text-cyan-400 drop-shadow-md"></i>
+                    <span class="font-bold text-xl tracking-wide hidden sm:block">Prompts Educativos</span>
+                    <span class="font-bold text-lg tracking-wide sm:hidden">Prompts IA</span>
+                </div>
+                <nav class="hidden md:flex space-x-1">
+                    <button onclick="navigate('inicio')" class="nav-btn active px-3 py-2 rounded-full text-xs font-medium" id="btn-inicio">Inicio</button>
+                    <button onclick="navigate('teoria')" class="nav-btn px-3 py-2 rounded-full text-xs font-medium" id="btn-teoria">Teoría</button>
+                    <button onclick="navigate('biblioteca')" class="nav-btn px-3 py-2 rounded-full text-xs font-medium" id="btn-biblioteca">Biblioteca</button>
+                    <button onclick="navigate('etica')" class="nav-btn px-3 py-2 rounded-full text-xs font-medium" id="btn-etica">Ética</button>
+                    <button onclick="navigate('evaluacion')" class="nav-btn px-3 py-2 rounded-full text-xs font-medium" id="btn-evaluacion">Casos</button>
+                    <button onclick="navigate('reflexion')" class="nav-btn px-3 py-2 rounded-full text-xs font-medium" id="btn-reflexion">Reflexión</button>
+                </nav>
+                <div class="md:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-white hover:text-cyan-400 focus:outline-none">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#164e63] pb-4 px-4 shadow-xl border-t border-cyan-800">
+            <button onclick="navigate('inicio')" class="block w-full text-left py-3 px-4 rounded hover:bg-cyan-800 border-b border-cyan-800/50 text-cyan-100">Inicio</button>
+            <button onclick="navigate('teoria')" class="block w-full text-left py-3 px-4 rounded hover:bg-cyan-800 border-b border-cyan-800/50 text-cyan-100">Teoría</button>
+            <button onclick="navigate('biblioteca')" class="block w-full text-left py-3 px-4 rounded hover:bg-cyan-800 border-b border-cyan-800/50 text-cyan-100">Biblioteca</button>
+            <button onclick="navigate('etica')" class="block w-full text-left py-3 px-4 rounded hover:bg-cyan-800 border-b border-cyan-800/50 text-cyan-100">Ética</button>
+            <button onclick="navigate('evaluacion')" class="block w-full text-left py-3 px-4 rounded hover:bg-cyan-800 border-b border-cyan-800/50 text-cyan-100">Casos</button>
+            <button onclick="navigate('reflexion')" class="block w-full text-left py-3 px-4 rounded hover:bg-cyan-800 text-cyan-100">Reflexión</button>
+        </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <!-- Width set to 99% -->
+    <main class="max-w-[99%] mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8">
+
+        <!-- CONTENIDO PRINCIPAL (75%) -->
+        <div class="lg:w-3/4 order-2 lg:order-1 min-h-[600px]">
+            
+            <!-- SECCIÓN 1: INICIO -->
+            <section id="inicio" class="fade-in">
+                <div class="content-card">
+                    <div class="block-decoration shape-circle-cyan"></div>
+                    <div class="block-decoration shape-square-blue"></div>
+
+                    <h2 class="text-3xl font-bold mb-4 flex items-center gap-3">
+                        <span class="w-2 h-8 bg-primary rounded-full"></span>
+                        La IA en la Docencia
+                    </h2>
+                    
+                    <div class="prose max-w-none text-gray-700 relative z-10">
+                        <p class="mb-4 text-lg">
+                            La habilidad de diseñar prompts para interactuar con modelos como ChatGPT, Copilot, Gemini o Claude es crucial hoy en día. No se trata solo de obtener respuestas, sino de <strong>optimizar las capacidades de la IA</strong> para potenciar el proceso de enseñanza y aprendizaje.
+                        </p>
+                        
+                        <!-- Tarjetas Click to Reveal -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+                            <div class="reveal-card-btn" onclick="this.classList.toggle('active')">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2 font-bold text-primaryDark">
+                                        <i data-lucide="clock" class="w-5 h-5 text-primary"></i> Eficiencia
+                                    </div>
+                                    <i data-lucide="chevron-down" class="reveal-icon w-4 h-4 text-gray-400"></i>
+                                </div>
+                                <div class="reveal-card-content text-sm text-gray-600">
+                                    <p class="mt-2">Asistente para tareas repetitivas o como punto de partida para planificaciones complejas.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="reveal-card-btn" onclick="this.classList.toggle('active')">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2 font-bold text-primaryDark">
+                                        <i data-lucide="compass" class="w-5 h-5 text-primary"></i> Autenticidad
+                                    </div>
+                                    <i data-lucide="chevron-down" class="reveal-icon w-4 h-4 text-gray-400"></i>
+                                </div>
+                                <div class="reveal-card-content text-sm text-gray-600">
+                                    <p class="mt-2">Creación de escenarios reales y problemas adaptados al contexto profesional.</p>
+                                </div>
+                            </div>
+
+                            <div class="reveal-card-btn" onclick="this.classList.toggle('active')">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2 font-bold text-primaryDark">
+                                        <i data-lucide="users" class="w-5 h-5 text-primary"></i> Personalización
+                                    </div>
+                                    <i data-lucide="chevron-down" class="reveal-icon w-4 h-4 text-gray-400"></i>
+                                </div>
+                                <div class="reveal-card-content text-sm text-gray-600">
+                                    <p class="mt-2">Adaptación de materiales a las necesidades específicas de los estudiantes.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización con Efecto Revelación Progresiva -->
+                    <div class="deep-dive-text reveal-text">
+                        <h4 class="deep-dive-title"><i data-lucide="zoom-in" class="w-5 h-5"></i> Profundización: ¿Qué es realmente un Prompt?</h4>
+                        <p>
+                            El prompt es el centro de todo. Para el uso de la IA generativa, este concepto es crucial. Es el punto de inicio que define la interacción entre humanos y máquinas; la entrada de texto o instrucción que se le proporciona al modelo para generar una respuesta o realizar una tarea. En esencia, es el estímulo o la pregunta que se plantea al modelo. Estos mensajes deben ser cuidadosamente elaborados para ser claros, concisos y efectivos. El objetivo principal del prompt es lograr una interacción fluida y natural entre el usuario y la IA, de manera que el usuario pueda realizar sus tareas de manera eficiente y sin frustraciones innecesarias, transformando la tecnología en un aliado real del aula.
+                        </p>
+                        <br>
+                        <p>
+                            Para entenderlo mejor, imagine que va a un restaurante y pide simplemente: “Algo de comer y de tomar”. Lo más seguro es que le llegue cualquier cosa y que sea muy distinto a lo que esperaba. Para trabajar con IA es exactamente lo mismo. Las instrucciones deben ser claras y específicas para evitar resultados genéricos. Si no especificamos el contexto, el rol, el formato y el objetivo, la IA, al igual que el camarero del ejemplo, intentará adivinar nuestras intenciones basándose en probabilidades, lo que raramente coincide con las necesidades pedagógicas específicas de nuestros estudiantes o de nuestra planificación curricular.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 2: TEORÍA -->
+            <section id="teoria" class="hidden-section fade-in">
+                <div class="content-card">
+                    <div class="block-decoration shape-ring"></div>
+                    <div class="block-decoration shape-square-blue" style="top:10px; right:10px; left:auto; transform: rotate(-10deg);"></div>
+
+                    <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                         <span class="w-2 h-8 bg-primary rounded-full"></span>
+                         Fundamentos del Prompting
+                    </h2>
+                    
+                    <p class="mb-6 text-gray-700">Un prompt de calidad debe proporcionar un marco adecuado. A continuación, las claves esenciales organizadas en un acordeón:</p>
+
+                    <!-- Acordeón de Recomendaciones -->
+                    <div class="space-y-2 relative z-10">
+                        <div class="accordion-item" onclick="toggleAccordion(this)">
+                            <div class="accordion-header">
+                                <span class="flex items-center gap-3"><span class="bg-primaryLight text-primaryDark font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">1</span> Lenguaje Estructurado</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-4 text-sm text-gray-600">Organiza bien las ideas para mejorar la calidad de la respuesta. Un lenguaje caótico genera respuestas caóticas.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" onclick="toggleAccordion(this)">
+                            <div class="accordion-header">
+                                <span class="flex items-center gap-3"><span class="bg-primaryLight text-primaryDark font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">2</span> Claro y Específico</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-4 text-sm text-gray-600">Usa palabras clave exactas. Incluye verbos de acción claros al inicio de tu instrucción.</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" onclick="toggleAccordion(this)">
+                            <div class="accordion-header">
+                                <span class="flex items-center gap-3"><span class="bg-primaryLight text-primaryDark font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">3</span> Contexto y Propósito</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-4 text-sm text-gray-600">Explica para qué usarás el contenido (Asignatura, Objetivo de Aprendizaje, Indicador de Logro).</div>
+                            </div>
+                        </div>
+                        <div class="accordion-item" onclick="toggleAccordion(this)">
+                            <div class="accordion-header">
+                                <span class="flex items-center gap-3"><span class="bg-primaryLight text-primaryDark font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">4</span> Iteración</span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="p-4 text-sm text-gray-600">Si la respuesta no satisface, reformula o repregunta. La primera respuesta de la IA rara vez es la perfecta.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización con Efecto Revelación Progresiva -->
+                    <div class="deep-dive-text reveal-text">
+                        <h4 class="deep-dive-title"><i data-lucide="zoom-in" class="w-5 h-5"></i> La Fórmula Maestra: 6 Elementos y Estrategias</h4>
+                        <p>
+                            Para dar buenas instrucciones a la IA, debemos considerar seis estrategias fundamentales. Primero, <strong>escribir instrucciones claras</strong> es vital; los modelos no leen la mente, por lo que debemos dar contexto, pedir que adopten una personalidad (ej. "Actúa como un experto en genética") y especificar la longitud de la salida. Segundo, es crucial <strong>proporcionar texto de referencia</strong>; usar delimitadores como triples comillas (""") para aislar el texto fuente ayuda a que el modelo responda basándose en esa información y no en alucinaciones. Tercero, debemos <strong>dividir tareas complejas</strong> en subtareas más simples (cadena de pensamiento) para que el modelo no pierda el hilo en procesos largos, como revisar un documento capítulo por capítulo.
+                        </p>
+                        <br>
+                        <p>
+                            Además de las estrategias, existe una estructura ideal para el prompt que incluye 6 elementos en orden de importancia: 1) <strong>Tarea (obligatoria):</strong> comenzar con un verbo de acción claro que indique qué queremos. 2) <strong>Contexto:</strong> explicar quiénes somos y la situación actual. 3) <strong>Ejemplo:</strong> mostrarle a la IA cómo queremos que realice la solicitud (few-shot prompting). 4) <strong>Persona:</strong> indicarle el rol profesional desde el cual debe responder. 5) <strong>Formato:</strong> especificar si queremos una tabla, lista o código. 6) <strong>Tono:</strong> definir si el lenguaje debe ser formal, motivador o académico. Combinar estos elementos garantiza respuestas precisas y directamente aplicables al aula.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 3: BIBLIOTECA -->
+            <section id="biblioteca" class="hidden-section fade-in">
+                <div class="content-card">
+                    <div class="block-decoration shape-circle-cyan" style="left:-30px; top:10px; right:auto;"></div>
+
+                    <h2 class="text-3xl font-bold mb-2 flex items-center gap-3">
+                        <span class="w-2 h-8 bg-primary rounded-full"></span>
+                        Biblioteca de Prompts
+                    </h2>
+                    <p class="text-gray-600 mb-6">Selecciona una categoría (Pestañas) para ver estructuras validadas:</p>
+
+                    <!-- Sistema de Pestañas Verticales -->
+                    <div class="flex flex-col md:flex-row gap-6 relative z-10">
+                        <div class="md:w-1/3 flex flex-col gap-2">
+                            <button onclick="showLib('lib1', this)" class="lib-btn active-lib font-medium text-sm">A. Planificación</button>
+                            <button onclick="showLib('lib2', this)" class="lib-btn font-medium text-sm">B. Interactividad</button>
+                            <button onclick="showLib('lib3', this)" class="lib-btn font-medium text-sm">C. Evaluación</button>
+                            <button onclick="showLib('lib4', this)" class="lib-btn font-medium text-sm">G. Idiomas</button>
+                        </div>
+                        <div class="md:w-2/3 bg-gray-50 rounded-xl p-6 border border-gray-200 min-h-[300px] shadow-inner">
+                            <div id="lib1" class="lib-content fade-in">
+                                <h3 class="text-xl font-bold text-primaryDark mb-4 border-b border-gray-200 pb-2">Planificación</h3>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-primaryLight transition-colors">
+                                    <h4 class="font-bold text-gray-800 text-sm flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4 text-primary"></i> Esquema de Clase</h4>
+                                    <p class="text-sm italic text-gray-500 mt-2 bg-gray-50 p-2 rounded">"Actúa como planificador educativo. Diseña un esquema de clase detallado para el curso de [Asignatura] sobre el tema [Tema]."</p>
+                                </div>
+                            </div>
+                             <div id="lib2" class="lib-content hidden-section fade-in">
+                                <h3 class="text-xl font-bold text-primaryDark mb-4 border-b border-gray-200 pb-2">Interactividad</h3>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-primaryLight transition-colors">
+                                    <h4 class="font-bold text-gray-800 text-sm flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-primary"></i> Lluvia de Ideas</h4>
+                                    <p class="text-sm italic text-gray-500 mt-2 bg-gray-50 p-2 rounded">"Actúa como facilitador. Diseña una lluvia de ideas para realizar [Tarea] en la clase de [Asignatura] sobre el tema [Tema]."</p>
+                                </div>
+                            </div>
+                             <div id="lib3" class="lib-content hidden-section fade-in">
+                                <h3 class="text-xl font-bold text-primaryDark mb-4 border-b border-gray-200 pb-2">Evaluación</h3>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-primaryLight transition-colors">
+                                    <h4 class="font-bold text-gray-800 text-sm flex items-center gap-2"><i data-lucide="clipboard-check" class="w-4 h-4 text-primary"></i> Rúbricas</h4>
+                                    <p class="text-sm italic text-gray-500 mt-2 bg-gray-50 p-2 rounded">"Actúa como experto en evaluación. Diseña una rúbrica para evaluar: [Tarea] en la clase de [Asignatura]."</p>
+                                </div>
+                            </div>
+                             <div id="lib4" class="lib-content hidden-section fade-in">
+                                <h3 class="text-xl font-bold text-primaryDark mb-4 border-b border-gray-200 pb-2">Idiomas</h3>
+                                <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:border-primaryLight transition-colors">
+                                    <h4 class="font-bold text-gray-800 text-sm flex items-center gap-2"><i data-lucide="languages" class="w-4 h-4 text-primary"></i> Debate</h4>
+                                    <p class="text-sm italic text-gray-500 mt-2 bg-gray-50 p-2 rounded">"Actúa como moderador. Organiza un debate en [Idioma] sobre [Tema] para universitarios."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización con Efecto Revelación Progresiva -->
+                    <div class="deep-dive-text reveal-text">
+                        <h4 class="deep-dive-title"><i data-lucide="zoom-in" class="w-5 h-5"></i> Aplicación en Tareas Docentes Reales</h4>
+                        <p>
+                            En el ámbito educativo, los prompts desempeñan un papel fundamental para optimizar tareas docentes. Por ejemplo, en la planificación escolar, se pueden proporcionar al modelo los objetivos de aprendizaje (OA), los contenidos a abordar y la duración del curso, y solicitar una propuesta detallada. Esto ayuda a estructurar clases coherentes y eficientes, asegurando la cobertura curricular. Sin embargo, la especificidad es clave: prompts ambiguos como "haz un plan de historia" generan resultados inútiles, mientras que uno que detalla "Planifica una unidad de 4 semanas sobre la Guerra del Pacífico para 2º medio, enfocada en análisis de fuentes primarias" ofrece un recurso listo para usar.
+                        </p>
+                        <br>
+                        <p>
+                            Un ejemplo práctico de esta especificidad se ve al aplicar la estructura de roles. Imaginemos que queremos un texto introductorio: “Actúa como un historiador experto en la historia de Chile del siglo XIX. Escribe tres párrafos motivadores sobre la relevancia de la Guerra del Pacífico para nuestra historia. Incluye citas relevantes de historiadores reconocidos y explica por qué este hecho sigue siendo importante en la actualidad”. Este nivel de detalle en la solicitud transforma una herramienta genérica en un asistente experto capaz de producir material didáctico de alta calidad, adaptado al tono y rigor que la asignatura requiere.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 4: ÉTICA -->
+            <section id="etica" class="hidden-section fade-in">
+                <div class="content-card">
+                    <div class="block-decoration shape-square-blue"></div>
+
+                    <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-2 h-8 bg-primary rounded-full"></span>
+                        Ética en la Ingeniería de Prompts
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-8 mb-6 relative z-10">
+                        <div>
+                            <h3 class="text-lg font-bold text-primaryDark mb-4">Decálogo Ético (Acordeón)</h3>
+                            <div class="space-y-1">
+                                <div class="accordion-item" onclick="toggleAccordion(this)">
+                                    <div class="accordion-header py-2">
+                                        <span class="text-sm font-bold text-gray-700">1. Respeto a la Dignidad</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="p-3 text-xs text-gray-600">Crear instrucciones que salvaguarden derechos y eviten discriminación.</div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item" onclick="toggleAccordion(this)">
+                                    <div class="accordion-header py-2">
+                                        <span class="text-sm font-bold text-gray-700">2. Transparencia</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="p-3 text-xs text-gray-600">Declarar abiertamente el uso de herramientas de inteligencia artificial.</div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item" onclick="toggleAccordion(this)">
+                                    <div class="accordion-header py-2">
+                                        <span class="text-sm font-bold text-gray-700">3. Veracidad</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="p-3 text-xs text-gray-600">Asegurar que los prompts produzcan respuestas precisas, evitando desinformación.</div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item" onclick="toggleAccordion(this)">
+                                    <div class="accordion-header py-2">
+                                        <span class="text-sm font-bold text-gray-700">4. Protección de Datos</span>
+                                        <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400"></i>
+                                    </div>
+                                    <div class="accordion-content">
+                                        <div class="p-3 text-xs text-gray-600">Nunca ingresar nombres reales, RUTs o datos sensibles de estudiantes.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-orange-50 p-6 rounded-xl border border-orange-100 shadow-sm flex flex-col justify-center">
+                             <h3 class="font-bold text-orange-800 mb-4 flex items-center gap-2 text-lg"><i data-lucide="shield-alert" class="w-6 h-6"></i> Responsabilidad del Usuario</h3>
+                             <p class="text-sm text-gray-700 leading-relaxed">
+                                La IA no es humana; el contenido producido es responsabilidad exclusiva de quien lo conduce. <br><br>
+                                <strong>La ética es una cualidad humana, no artificial.</strong> Solo el docente puede garantizar la integridad, el contexto emocional y el buen uso de la información generada.
+                             </p>
+                        </div>
+                    </div>
+
+                    <!-- Profundización con Efecto Revelación Progresiva -->
+                    <div class="deep-dive-text reveal-text">
+                        <h4 class="deep-dive-title"><i data-lucide="zoom-in" class="w-5 h-5"></i> Pruebas Sistemáticas y Verificación Ética</h4>
+                        <p>
+                            Parte de la ética en el uso de la IA implica no aceptar los resultados a ciegas. Las <strong>pruebas sistemáticas</strong> son fundamentales cuando se trabaja con prompts complejos. El objetivo es evaluar si una modificación en la instrucción realmente mejora la calidad y veracidad de las respuestas. Un buen diseño de evaluación debe ser representativo, diverso y fácil de repetir. No basta con que el prompt funcione una vez; debemos asegurarnos de que consistentemente produzca resultados libres de sesgos y alucinaciones.
+                        </p>
+                        <br>
+                        <p>
+                            Una táctica ética es evaluar las respuestas del modelo respecto a un resultado estandarizado que conocemos. Por ejemplo, si diseñamos un prompt para resumir artículos científicos, debemos probarlo con múltiples textos y verificar si realmente captura los objetivos y conclusiones sin distorsionar la información. Si un prompt modificado genera resúmenes más claros y precisos en 8 de cada 10 casos, hemos validado éticamente nuestra herramienta. Este rigor distingue el uso profesional de la IA del uso recreativo, asegurando que la tecnología sirva al bien común educativo sin comprometer la veracidad.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 5: EVALUACIÓN (CASO MARÍA) -->
+            <section id="evaluacion" class="hidden-section fade-in">
+                <div class="content-card">
+                    <div class="block-decoration shape-ring" style="top:10%; right:-10%; left:auto;"></div>
+
+                    <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-2 h-8 bg-primary rounded-full"></span>
+                        Estudio de Caso y Evaluación
+                    </h2>
+                    
+                    <p class="mb-4">Haz clic en las tarjetas para revelar los resultados del caso de la Profesora Laura:</p>
+
+                    <!-- Flip Cards (Tarjetas Giratorias) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 relative z-10">
+                        <!-- Card 1 -->
+                        <div class="flip-card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <i data-lucide="user" class="w-10 h-10 mb-2 text-primary"></i>
+                                    <h4 class="font-bold text-lg">Estudiante 1</h4>
+                                    <p class="text-xs text-gray-500 mt-2">Haz clic para ver sus principios aplicados</p>
+                                </div>
+                                <div class="flip-card-back">
+                                    <h4 class="font-bold mb-2 border-b border-white/30 pb-1">Resultados</h4>
+                                    <ul class="text-sm text-left list-disc pl-4 space-y-1">
+                                        <li><strong>Transparencia:</strong> Citó uso de ChatGPT.</li>
+                                        <li><strong>Veracidad:</strong> Contrastó fuentes.</li>
+                                        <li><strong>Derechos:</strong> Usó formato APA.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="flip-card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="flip-card-inner">
+                                <div class="flip-card-front">
+                                    <i data-lucide="user" class="w-10 h-10 mb-2 text-primary"></i>
+                                    <h4 class="font-bold text-lg">Estudiante 2</h4>
+                                    <p class="text-xs text-gray-500 mt-2">Haz clic para ver sus principios aplicados</p>
+                                </div>
+                                <div class="flip-card-back">
+                                    <h4 class="font-bold mb-2 border-b border-white/30 pb-1">Resultados</h4>
+                                    <ul class="text-sm text-left list-disc pl-4 space-y-1">
+                                        <li><strong>Datos:</strong> No usó info personal.</li>
+                                        <li><strong>Equidad:</strong> Evitó sesgos.</li>
+                                        <li><strong>Bien Común:</strong> Reflexión social.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="quiz-container" class="space-y-6 mb-8 relative z-10">
+                        <div class="quiz-item border-b border-gray-100 pb-6">
+                            <p class="font-bold text-lg text-primaryDark mb-3">1. ¿Qué elemento falta en: "Crea una prueba de matemáticas"?</p>
+                            <div class="space-y-2">
+                                <button onclick="checkAnswer(this, true)" class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-primaryLight hover:border-primary transition-all text-gray-700">A) Contexto, Rol y Especificidad.</button>
+                                <button onclick="checkAnswer(this, false)" class="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-primaryLight hover:border-primary transition-all text-gray-700">B) Nada, es claro.</button>
+                            </div>
+                            <div class="feedback hidden mt-2 p-3 rounded text-sm font-medium"></div>
+                        </div>
+                    </div>
+
+                    <!-- Profundización con Efecto Revelación Progresiva -->
+                    <div class="deep-dive-text reveal-text">
+                        <h4 class="deep-dive-title"><i data-lucide="zoom-in" class="w-5 h-5"></i> Caso de Estudio: El Poder del Prompt</h4>
+                        <p>
+                            Analicemos el caso de María, una docente de historia frustrada porque la IA generaba respuestas genéricas. Su primer intento, "Explica la Segunda Guerra Mundial", resultó en un texto enciclopédico inútil para sus estudiantes. María comprendió que el problema no era la herramienta, sino la instrucción. En su segundo intento, especificó: "Explica las causas... en tres párrafos... para estudiantes de 15 años". El resultado mejoró, adaptándose al nivel, pero carecía de conexión con el currículo.
+                        </p>
+                        <br>
+                        <p>
+                            Finalmente, María aplicó la ingeniería de prompts completa: "Actúa como un docente de historia. Explica las causas... para estudiantes de 15 años. Incluye ejemplos concretos como el Tratado de Versalles y la invasión de Polonia". Este tercer intento fue exitoso: respuesta clara, contextualizada y relevante. María aprendió que un prompt es más que una pregunta; es una instrucción detallada que guía a la IA. Este caso demuestra cómo la iteración y la inclusión de elementos clave (Rol, Nivel, Ejemplos) transforman una respuesta mediocre en un recurso pedagógico valioso, validando la importancia de la evaluación constante de nuestros propios prompts.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECCIÓN 6: REFLEXIÓN -->
+            <section id="reflexion" class="hidden-section fade-in">
+                <div class="content-card">
+                    <div class="block-decoration shape-circle-cyan"></div>
+                    
+                    <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-2 h-8 bg-primary rounded-full"></span>
+                        Reflexión Final
+                    </h2>
+                    
+                    <div class="bg-primaryLight border-l-4 border-primary p-6 rounded-lg mb-8 relative z-10">
+                        <p class="text-lg italic text-primaryDark">"La tecnología es un amplificador de la capacidad docente, no un sustituto."</p>
+                    </div>
+
+                    <!-- Layout Grilla para Tarjetas y Bloque Comunidad -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 relative z-10">
+                        
+                        <!-- Columna Izquierda: Tarjetas de Reflexión (2/3 ancho) -->
+                        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="p-4 border rounded-lg hover:bg-primaryLight hover:border-primary transition-all cursor-default group bg-white shadow-sm flex flex-col justify-center text-center h-full">
+                                <h4 class="font-bold text-primary group-hover:scale-105 transition-transform">Punto de Partida</h4>
+                                <p class="text-xs text-gray-500 mt-2">La IA es el inicio, no el final del proceso creativo.</p>
+                            </div>
+                            <div class="p-4 border rounded-lg hover:bg-primaryLight hover:border-primary transition-all cursor-default group bg-white shadow-sm flex flex-col justify-center text-center h-full">
+                                <h4 class="font-bold text-primary group-hover:scale-105 transition-transform">Verificación</h4>
+                                <p class="text-xs text-gray-500 mt-2">Siempre contrastar. La IA puede alucinar datos.</p>
+                            </div>
+                            <div class="p-4 border rounded-lg hover:bg-primaryLight hover:border-primary transition-all cursor-default group bg-white shadow-sm flex flex-col justify-center text-center h-full">
+                                <h4 class="font-bold text-primary group-hover:scale-105 transition-transform">Responsabilidad</h4>
+                                <p class="text-xs text-gray-500 mt-2">La autoría y la ética son 100% humanas.</p>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Bloque Comunidad (1/3 ancho) -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-gradient-to-r from-primaryDark to-cyan-800 text-white p-6 rounded-xl shadow-lg h-full relative overflow-hidden flex flex-col justify-center">
+                                <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-white opacity-10 rounded-full"></div>
+                                <h3 class="font-bold text-xl mb-2 flex items-center gap-2 relative z-10"><i data-lucide="users" class="w-5 h-5"></i> Comunidad</h3>
+                                <p class="text-sm relative z-10 !text-white">Te invitamos a crear y compartir tus prompts validados en la Biblioteca Colaborativa de tu institución.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Profundización con Efecto Revelación Progresiva -->
+                    <div class="deep-dive-text reveal-text">
+                        <h4 class="deep-dive-title"><i data-lucide="zoom-in" class="w-5 h-5"></i> Pensamiento Crítico y Tiempo para Pensar</h4>
+                        <p>
+                             Al igual que nosotros necesitamos tiempo para resolver una multiplicación compleja como 135x1.428, los modelos de IA también se benefician de "tiempo para pensar". Estrategias como pedirle a la IA que busque su propia solución antes de comparar, o que desglose su razonamiento paso a paso, no solo mejoran la precisión técnica, sino que fomentan una relación más reflexiva con la tecnología. No buscamos inmediatez vacía, sino profundidad asistida.
+                        </p>
+                        <br>
+                        <p>
+                            La reflexión final es que la calidad de la respuesta depende intrínsecamente de la calidad de nuestra pregunta. Dividir tareas complejas en subtareas más simples ayuda al modelo a enfocarse, similar a cómo guiamos a un estudiante en su proceso de aprendizaje. Al dominar estas técnicas —cadena de pensamiento, roles, contexto— no solo nos volvemos mejores usuarios de tecnología, sino que modelamos para nuestros estudiantes el pensamiento crítico, la estructura lógica y la claridad comunicativa necesarias para navegar el siglo XXI.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-center mt-8 relative z-10">
+                        <button onclick="navigate('inicio')" class="bg-primary hover:bg-primaryDark text-white px-8 py-3 rounded-full transition shadow-lg flex items-center gap-2 transform hover:scale-105">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i> Volver al Inicio
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: ASISTENTE -->
+        <aside class="w-full lg:w-1/4 flex-shrink-0 bg-transparent p-0 flex flex-col items-center sticky top-24 h-fit">
+            <div class="glass-panel rounded-2xl p-6 w-full flex flex-col items-center text-center border-t-4 border-primary shadow-xl">
+                
+                <!-- Avatar SVG Animado -->
+                <div class="relative mb-4 group cursor-pointer w-32 h-32 mx-auto">
+                    <div id="avatar-ring" class="absolute inset-0 rounded-full"></div>
+                    
+                    <svg viewBox="0 0 200 200" class="w-full h-full rounded-full border-4 border-white shadow-md relative z-10 bg-slate-50 overflow-hidden">
+                        <defs>
+                            <linearGradient id="whiteShellGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#e2e8f0;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="metalShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" style="stop-color:#cbd5e1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#94a3b8;stop-opacity:1" />
+                            </linearGradient>
+                            <filter id="cyanGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="3" />
+                            </filter>
+                        </defs>
+                        <path d="M0,0 H200 V200 H0 Z" fill="#f8fafc" />
+                        <circle cx="100" cy="100" r="80" fill="none" stroke="#e2e8f0" stroke-width="1" />
+                        <circle cx="100" cy="100" r="90" fill="none" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="10,5" />
+
+                        <g id="robot-body">
+                            <path d="M20,200 Q50,165 80,165 L120,165 Q150,165 180,200 V220 H20 Z" fill="url(#whiteShellGradient)" stroke="#cbd5e1" stroke-width="1" />
+                            <path d="M75,165 Q100,180 125,165 V175 Q100,190 75,175 Z" fill="#cbd5e1" />
+                            <path d="M50,180 L60,200 M150,180 L140,200" stroke="#94a3b8" stroke-width="1" opacity="0.5" />
+                            <path d="M90,190 Q100,195 110,190 L108,200 Q100,205 92,200 Z" fill="#06b6d4" opacity="0.2" />
+                        </g>
+
+                        <g class="head-anim">
+                            <path d="M85,150 L115,150 L120,175 L80,175 Z" fill="url(#metalShadow)" />
+                            <path d="M82,155 H118 M81,165 H119" stroke="#64748b" stroke-width="1" />
+                            <path d="M60,50 Q100,20 140,50 Q155,70 150,110 Q145,150 100,160 Q55,150 50,110 Q45,70 60,50" fill="url(#whiteShellGradient)" stroke="#cbd5e1" stroke-width="1" />
+                            
+                            <path d="M45,90 Q40,100 45,110 Q55,115 55,100 Q55,85 45,90" fill="#f1f5f9" stroke="#94a3b8" />
+                            <path d="M155,90 Q160,100 155,110 Q145,115 145,100 Q145,85 155,90" fill="#f1f5f9" stroke="#94a3b8" />
+                            <circle cx="50" cy="100" r="2" fill="#06b6d4" />
+                            <circle cx="150" cy="100" r="2" fill="#06b6d4" />
+                            <path d="M65,55 Q100,35 135,55 Q130,70 100,72 Q70,70 65,55" fill="#f1f5f9" opacity="0.5" />
+
+                            <g class="robot-eye">
+                                <path d="M65,95 Q80,85 95,95 Q80,105 65,95" fill="#1e293b" />
+                                <circle cx="80" cy="95" r="5" fill="#06b6d4" />
+                                <circle cx="80" cy="95" r="2" fill="#ecfeff" />
+                                <path d="M105,95 Q120,85 135,95 Q120,105 105,95" fill="#1e293b" />
+                                <circle cx="120" cy="95" r="5" fill="#06b6d4" />
+                                <circle cx="120" cy="95" r="2" fill="#ecfeff" />
+                            </g>
+
+                            <g transform="translate(100, 135)">
+                                <rect x="-20" y="-8" width="40" height="16" rx="8" fill="#f1f5f9" />
+                                
+                                <path id="viseme-idle" class="viseme active" d="M-15,0 Q0,2 15,0" stroke="#06b6d4" stroke-width="2" fill="none" stroke-linecap="round" />
+                                
+                                <path id="viseme-a" class="viseme" d="M-12,-2 Q0,8 12,-2 Q0,-6 -12,-2 Z" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" />
+                                
+                                <path id="viseme-e" class="viseme" d="M-15,-1 Q0,3 15,-1 Q0,-3 -15,-1 Z" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" />
+                                
+                                <circle id="viseme-o" class="viseme" cx="0" cy="0" r="5" stroke="#06b6d4" stroke-width="1.5" fill="rgba(6,182,212,0.2)" />
+                                
+                                <path id="viseme-m" class="viseme" d="M-12,0 L12,0" stroke="#06b6d4" stroke-width="2" />
+                            </g>
+                        </g>
+                    </svg>
+
+                    <div class="absolute bottom-2 right-2 bg-cyan-500 w-5 h-5 rounded-full border-2 border-white z-30 animate-pulse shadow-lg shadow-cyan-500/50" title="En línea"></div>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-800 mb-1">Guía IA</h3>
+                <p class="text-xs text-gray-500 uppercase tracking-wider mb-4">Módulo de MicroAprendizaje</p>
+
+                <div id="equalizer" class="h-8 flex items-end justify-center gap-1 mb-4 opacity-50">
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                    <div class="equalizer-bar"></div>
+                </div>
+
+                <div class="w-full space-y-3">
+                    
+                    <select id="voice-select" class="w-full text-xs p-2 rounded border border-gray-200 bg-gray-50 text-gray-700 focus:ring-2 focus:ring-[#2596be] outline-none">
+                        <option value="">Cargando voces...</option>
+                    </select>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        
+                        <button onclick="startTTS('summary')" id="tts-summary-btn" class="w-full bg-[#2596be] hover:bg-[#1e7a9b] text-white font-semibold py-2 px-2 rounded-lg shadow-md transition-transform transform hover:scale-105 flex items-center justify-center gap-1 group text-xs sm:text-sm">
+                            <i data-lucide="play-circle" class="w-4 h-4 group-hover:fill-current"></i>
+                            <span>Resumen</span>
+                        </button>
+                        
+                        <button onclick="startTTS('full')" id="tts-full-btn" class="w-full bg-white text-[#2596be] border border-[#2596be] hover:bg-[#e0f2f7] font-semibold py-2 px-2 rounded-lg shadow-sm transition-transform transform hover:scale-105 flex items-center justify-center gap-1 group text-xs sm:text-sm">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>Lectura</span>
+                        </button>
+                    </div>
+
+                    <button onclick="stopTTS()" class="w-full text-xs text-red-500 hover:text-red-700 font-semibold mt-2">
+                        Detener Audio
+                    </button>
+                </div>
+
+                <div class="mt-6 text-left w-full bg-[#e0f2f7] p-3 rounded-lg border border-[#2596be]/20">
+                    <p class="text-xs text-[#1e7a9b] italic leading-tight">
+                        <i data-lucide="info" class="w-3 h-3 inline mr-1"></i>
+                        Selecciona una sección y usa los controles para escuchar la guía.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-gray-400 py-8 mt-12 border-t border-gray-700">
+        <div class="max-w-[99%] mx-auto px-4 text-center text-sm">
+            <p>&copy; 2024 Objeto Virtual de Aprendizaje. Basado en documentos de la Universidad de Playa Ancha.</p>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    // --- 1. Inicialización ---
+    lucide.createIcons();
+
+    // --- 2. Navegación y Efectos de Revelación ---
+    function navigate(sectionId) {
+        document.querySelectorAll('section').forEach(sec => sec.classList.add('hidden-section'));
+        const target = document.getElementById(sectionId);
+        
+        if(target) {
+            target.classList.remove('hidden-section');
+            target.classList.remove('fade-in');
+            void target.offsetWidth; 
+            target.classList.add('fade-in');
+            
+            const revealText = target.querySelector('.reveal-text');
+            if(revealText) {
+                revealText.classList.remove('visible');
+                setTimeout(() => {
+                    revealText.classList.add('visible');
+                }, 300);
+            }
+        }
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = document.getElementById('btn-' + sectionId);
+        if(activeBtn) activeBtn.classList.add('active');
+        document.getElementById('mobile-menu').classList.add('hidden');
+        stopTTS();
+    }
+
+    function toggleMobileMenu() {
+        document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // --- 3. Componentes UI (Acordeón y Pestañas) ---
+    function toggleAccordion(item) {
+        const rotateIcon = (element, deg) => {
+            const icon = element.querySelector('.lucide-chevron-down') || element.querySelector('[data-lucide="chevron-down"]');
+            if (icon) icon.style.transform = `rotate(${deg}deg)`;
+        };
+
+        if (item.classList.contains('open')) {
+            item.classList.remove('open');
+            rotateIcon(item, 0);
+        } else {
+            const parent = item.parentNode;
+            parent.querySelectorAll('.accordion-item').forEach(el => {
+                el.classList.remove('open');
+                rotateIcon(el, 0);
+            });
+            item.classList.add('open');
+            rotateIcon(item, 180);
+        }
+    }
+
+    function showLib(libId, btn) {
+        document.querySelectorAll('.lib-content').forEach(c => c.classList.add('hidden-section'));
+        const target = document.getElementById(libId);
+        target.classList.remove('hidden-section');
+        target.classList.remove('fade-in');
+        void target.offsetWidth; 
+        target.classList.add('fade-in');
+        document.querySelectorAll('.lib-btn').forEach(b => b.classList.remove('active-lib'));
+        btn.classList.add('active-lib');
+    }
+
+    function checkAnswer(btn, isCorrect) {
+        const feedback = btn.parentElement.nextElementSibling;
+        const allBtns = btn.parentElement.querySelectorAll('button');
+        allBtns.forEach(b => b.disabled = true);
+        feedback.classList.remove('hidden');
+        if (isCorrect) {
+            btn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+            feedback.innerHTML = '<span class="text-green-600 flex items-center gap-2"><i data-lucide="check-circle" class="w-4 h-4"></i> ¡Correcto!</span>';
+        } else {
+            btn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+            feedback.innerHTML = '<span class="text-red-600 flex items-center gap-2"><i data-lucide="x-circle" class="w-4 h-4"></i> Incorrecto.</span>';
+        }
+        lucide.createIcons();
+    }
+
+    // --- 4. Motor TTS & Animación Avanzada ---
+    const synth = window.speechSynthesis;
+    const voiceSelect = document.getElementById('voice-select');
+    const equalizer = document.getElementById('equalizer');
+    const avatarRing = document.getElementById('avatar-ring');
+    let voices = [];
+    let lipSyncInterval;
+
+    const sectionSummaries = {
+        'inicio': "Hola, bienvenido a este módulo de micro aprendizaje. El prompt es el estímulo de entrada que define la interacción con la IA. Es como pedir comida en un restaurante: cuanto más específico seas, mejor será el resultado. Una instrucción vaga genera confusión, mientras que una clara y detallada asegura el éxito.",
+        'teoria': "La fórmula maestra para un buen prompt tiene 6 elementos: Tarea, Contexto, Ejemplo, Persona, Formato y Tono. Además, estrategias como dividir tareas complejas y proporcionar texto de referencia son vitales para evitar alucinaciones.",
+        'biblioteca': "En la práctica docente, la especificidad es rey. No pidas solo 'un plan'; pide un plan detallado con objetivos y roles específicos. Usar roles de expertos transforma una respuesta genérica en material pedagógico de alta calidad.",
+        'etica': "La ética exige verificar. Las pruebas sistemáticas, donde evaluamos un prompt contra múltiples casos, nos permiten asegurar que la herramienta sea veraz y no sesgada. La responsabilidad final siempre es humana.",
+        'evaluacion': "El caso de María nos enseña que la frustración con la IA suele venir de prompts pobres. Al iterar y agregar contexto, rol y ejemplos, María transformó una herramienta inútil en un asistente poderoso.",
+        'reflexion': "Darle tiempo a la IA para 'pensar' y desglosar procesos fomenta el pensamiento crítico. Al dominar estas técnicas, no solo usamos mejor la tecnología, sino que modelamos estructuras lógicas claras para nuestros estudiantes."
+    };
+
+    function populateVoices() {
+        voices = synth.getVoices();
+        let esVoices = voices.filter(voice => voice.lang.includes('es'));
+        esVoices.sort((a, b) => {
+            const aName = a.name.toLowerCase();
+            const bName = b.name.toLowerCase();
+            if (aName.includes('google') && !bName.includes('google')) return -1;
+            if (!aName.includes('google') && bName.includes('google')) return 1;
+            return 0;
+        });
+
+        voiceSelect.innerHTML = '';
+        const topVoices = esVoices.slice(0, 2);
+        
+        if(topVoices.length === 0) {
+            voiceSelect.innerHTML = '<option>Sin voces español detectadas</option>';
+            return;
+        }
+
+        topVoices.forEach(voice => {
+            const option = document.createElement('option');
+            option.textContent = `${voice.name} (${voice.lang})`;
+            option.setAttribute('data-name', voice.name);
+            option.setAttribute('data-lang', voice.lang);
+            voiceSelect.appendChild(option);
+        });
+    }
+    
+    populateVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function startLipSync() {
+        const visemes = ['viseme-a', 'viseme-e', 'viseme-o', 'viseme-m'];
+        lipSyncInterval = setInterval(() => {
+            document.querySelectorAll('.viseme').forEach(v => v.classList.remove('active'));
+            const randomViseme = visemes[Math.floor(Math.random() * visemes.length)];
+            document.getElementById(randomViseme).classList.add('active');
+        }, 150);
+    }
+
+    function stopLipSync() {
+        clearInterval(lipSyncInterval);
+        document.querySelectorAll('.viseme').forEach(v => v.classList.remove('active'));
+        document.getElementById('viseme-idle').classList.add('active');
+    }
+
+    function startTTS(mode) {
+        if (synth.speaking) synth.cancel();
+
+        let textToSpeak = "";
+        let currentSectionId = 'inicio';
+        
+        document.querySelectorAll('section').forEach(sec => {
+            if(!sec.classList.contains('hidden-section')) currentSectionId = sec.id;
+        });
+
+        if (mode === 'summary') {
+            textToSpeak = sectionSummaries[currentSectionId] || "Sin resumen disponible.";
+        } else {
+            const sectionEl = document.getElementById(currentSectionId);
+            const clone = sectionEl.cloneNode(true);
+            
+            const ignoredEls = clone.querySelectorAll('.hidden-section, .hidden, .block-decoration, .lucide, .flip-card-back');
+            ignoredEls.forEach(el => el.remove());
+            
+            textToSpeak = clone.innerText
+                .replace(/[\n\r]+/g, '. ')
+                .replace(/\.\s*\./g, '.')
+                .replace(/^\s*[\.,]\s*/, '')
+                .trim();
+            
+            textToSpeak = textToSpeak.replace(/^[\s\.,]+/, '');
+        }
+
+        const utterThis = new SpeechSynthesisUtterance(textToSpeak);
+        
+        const selectedOption = voiceSelect.selectedOptions[0];
+        if(selectedOption) {
+            const selectedName = selectedOption.getAttribute('data-name');
+            const selectedLang = selectedOption.getAttribute('data-lang');
+            const voice = voices.find(v => v.name === selectedName);
+            utterThis.voice = voice;
+            
+            if (selectedName.includes('Google') && selectedLang === 'es-US') {
+                utterThis.rate = 1.15;
+            } else {
+                utterThis.rate = 1.0;
+            }
+        }
+
+        utterThis.onstart = function() {
+            equalizer.classList.add('eq-anim');
+            equalizer.classList.remove('opacity-50');
+            avatarRing.classList.add('pulse-ring');
+            startLipSync();
+        }
+
+        utterThis.onend = function() {
+            stopTTS();
+        }
+
+        utterThis.onerror = function() {
+            stopTTS();
+        }
+
+        synth.speak(utterThis);
+    }
+
+    function stopTTS() {
+        if (synth.speaking) synth.cancel();
+        equalizer.classList.remove('eq-anim');
+        equalizer.classList.add('opacity-50');
+        avatarRing.classList.remove('pulse-ring');
+        stopLipSync();
+    }
+
+    // --- 5. Inicialización Automática ---
+    document.addEventListener('DOMContentLoaded', () => {
+        navigate('inicio');
+    });
+
+</script>
+
+</body>
+</html>
